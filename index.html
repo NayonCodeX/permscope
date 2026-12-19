@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PermScope — Understand how risky an app's permissions are | Nayon Ahamed (NayonCodeX)</title>
+<meta name="description" content="Tick the permissions an Android app asks for to score risk and learn dangerous combinations locally. Free Bangla/English security education PWA by Nayon Ahamed (NayonCodeX).">
+<meta name="theme-color" content="#070b16"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Bengali',sans-serif;background:#070b16;color:#eef2ff;line-height:1.55}
+.wrap{max-width:920px;margin:auto;padding:20px 16px 40px}header{text-align:center;padding:28px 10px 8px}
+.logo{font-size:54px}h1{margin:4px 0;font-size:clamp(32px,7vw,52px)}h2{margin-top:28px}.tag{color:#aeb9d6;font-size:18px}
+.card{background:#10182e;border:1px solid #26345c;border-radius:18px;padding:18px;margin:16px 0;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+textarea,select,input{width:100%;background:#0a1020;color:#fff;border:1px solid #33477c;border-radius:12px;padding:12px;font:inherit}
+textarea{min-height:150px}button{background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;border:0;border-radius:12px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer;margin:6px 6px 0 0}
+button.ghost{background:#1b2747}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.score{font-size:52px;font-weight:900}
+.good{color:#34d399}.warn{color:#fbbf24}.bad{color:#fb7185}.muted{color:#aeb9d6}.finding{border-left:5px solid #64748b;background:#0a1020;border-radius:10px;padding:10px 12px;margin:9px 0}
+.finding.good{border-color:#34d399}.finding.warn{border-color:#fbbf24}.finding.bad{border-color:#fb7185}
+pre{white-space:pre-wrap;word-break:break-word;background:#050914;border-radius:12px;padding:14px;overflow:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.mini{background:#0a1020;border-radius:14px;padding:14px}
+label{display:block;margin:10px 0 4px;font-weight:650}footer{text-align:center;color:#93a4c9;margin-top:34px}a{color:#7dd3fc}
+.badge{display:inline-block;background:#172554;border:1px solid #2563eb;border-radius:999px;padding:3px 11px;margin:3px}
+</style></head><body><main class="wrap">
+<header><div class="logo">🔐</div><h1>PermScope</h1><p class="tag">অ্যাপের পারমিশন কতটা ঝুঁকিপূর্ণ বুঝুন<br>Understand how risky an app's permissions are</p>
+<span class="badge">🔒 100% local / লোকাল</span><span class="badge">🇧🇩 Bangla + English</span><span class="badge">📱 Installable PWA</span></header>
+
+<section class="card"><h2>১) অ্যাপটি যে পারমিশন চাইছে টিক দিন</h2>
+<p class="muted">Settings → Apps → অ্যাপের নাম → Permissions-এ গিয়ে দেখুন।</p>
+<label><input type="checkbox" id="p-accessibility" style="width:auto"> <strong>Accessibility Service</strong> — স্ক্রিন পড়া ও নিজে নিজে ট্যাপ করা</label>
+<label><input type="checkbox" id="p-sms" style="width:auto"> <strong>SMS পড়া/পাঠানো</strong> — OTP পড়তে পারে</label>
+<label><input type="checkbox" id="p-overlay" style="width:auto"> <strong>অন্য অ্যাপের উপর দেখানো (Overlay)</strong> — ভুয়া লগইন স্ক্রিন বসাতে পারে</label>
+<label><input type="checkbox" id="p-admin" style="width:auto"> <strong>Device Admin</strong> — আনইনস্টল কঠিন করে</label>
+<label><input type="checkbox" id="p-contacts" style="width:auto"> <strong>Contacts</strong> — সব নম্বর/নাম</label>
+<label><input type="checkbox" id="p-location" style="width:auto"> <strong>Location (সবসময়)</strong> — কোথায় থাকেন জানা যায়</label>
+<label><input type="checkbox" id="p-mic" style="width:auto"> <strong>Microphone</strong> — কথা শুনতে পারে</label>
+<label><input type="checkbox" id="p-camera" style="width:auto"> <strong>Camera</strong> — ছবি/ভিডিও</label>
+<label><input type="checkbox" id="p-storage" style="width:auto"> <strong>সব ফাইল (Storage)</strong> — ছবি ও ডকুমেন্ট</label>
+<label><input type="checkbox" id="p-calllog" style="width:auto"> <strong>Call Log</strong> — কার সাথে কথা বলেছেন</label>
+<label><input type="checkbox" id="p-install" style="width:auto"> <strong>অন্য অ্যাপ ইনস্টল</strong> — অজানা অ্যাপ বসাতে পারে</label>
+<label><input type="checkbox" id="p-notif" style="width:auto"> <strong>Notification পড়া</strong> — মেসেজ/OTP দেখতে পারে</label>
+<div class="row"><button onclick="run()">🔍 ঝুঁকি দেখুন / Check risk</button>
+<button class="ghost" onclick="sample()">নমুনা / Sample</button>
+<button class="ghost" onclick="copyReport()">📋 রিপোর্ট কপি</button></div></section>
+<section class="card" id="result" hidden></section>
+<section class="card"><h2>✅ নিয়ম মনে রাখুন</h2><div class="grid">
+<div class="mini"><strong>কাজের সাথে মিল আছে?</strong><br>টর্চ অ্যাপের Contacts লাগার কথা নয়।</div>
+<div class="mini"><strong>Accessibility সাবধান</strong><br>শুধু সত্যিকারের দরকারি ও বিশ্বস্ত অ্যাপকেই দিন।</div>
+<div class="mini"><strong>“শুধু ব্যবহারের সময়”</strong><br>Location/Camera-তে While-in-use বেছে নিন।</div>
+<div class="mini"><strong>মাঝে মাঝে পরিষ্কার করুন</strong><br>Settings → Privacy → Permission manager-এ পুরনো অনুমতি তুলে নিন।</div></div></section>
+
+<section class="card"><h2>ℹ️ About / Credit</h2><p>Made by <strong>Nayon Ahamed (NayonCodeX)</strong> — defensive security education for everyone. কোনো তথ্য সার্ভারে পাঠানো হয় না; সব বিশ্লেষণ আপনার ডিভাইসেই হয়।</p>
+<p><a href="https://github.com/NayonCodeX">GitHub: NayonCodeX</a> · <a href="https://www.facebook.com/profile.php?id=100090252753097">Facebook: Nayon Ahamed</a></p></section>
+<footer>PermScope · Version v1.0.0 · Made by Nayon Ahamed (NayonCodeX)</footer>
+</main><script>
+var WEIGHTS={accessibility:30,sms:20,overlay:20,admin:20,install:20,notif:15,contacts:10,location:10,mic:10,camera:8,storage:10,calllog:8};
+var NAMES={accessibility:"Accessibility Service",sms:"SMS",overlay:"Overlay",admin:"Device Admin",install:"অন্য অ্যাপ ইনস্টল",notif:"Notification পড়া",contacts:"Contacts",location:"Location",mic:"Microphone",camera:"Camera",storage:"সব ফাইল",calllog:"Call Log"};
+function analyzePerms(selected){
+ var f=[],risk=0;
+ function add(level,title,detail,pts){f.push({level:level,title:title,detail:detail});risk+=pts;}
+ selected.forEach(function(k){if(WEIGHTS[k]>=20)add("bad",NAMES[k]+" — উচ্চ ঝুঁকি ❌","সাধারণ অ্যাপের এটি লাগার কথা নয়। বিশ্বস্ত না হলে বন্ধ রাখুন।",WEIGHTS[k]);
+   else if(WEIGHTS[k]>=10)add("warn",NAMES[k]+" — মাঝারি ঝুঁকি","অ্যাপের কাজের সাথে মিল না থাকলে বন্ধ করে দিন।",WEIGHTS[k]);
+   else add("warn",NAMES[k],"দরকারের সময়ই অনুমতি দিন (While-in-use)।",WEIGHTS[k]);});
+ if(selected.indexOf("accessibility")>=0&&(selected.indexOf("sms")>=0||selected.indexOf("notif")>=0))
+   add("bad","বিপজ্জনক কম্বিনেশন: Accessibility + OTP পড়া ❌","স্ক্রিন নিয়ন্ত্রণ + OTP একসাথে থাকলে অ্যাকাউন্ট দখল সহজ হয়।",20);
+ if(selected.indexOf("overlay")>=0&&selected.indexOf("accessibility")>=0)
+   add("bad","বিপজ্জনক কম্বিনেশন: Overlay + Accessibility ❌","ভুয়া স্ক্রিন বসিয়ে নিজে নিজে ট্যাপ করাতে পারে।",15);
+ if(!selected.length)add("good","কোনো পারমিশন বেছে নেওয়া হয়নি","টিক দিয়ে আবার দেখুন।",0);
+ var score=Math.max(0,Math.min(100,100-risk));
+ return{title:"PermScope",score:score,verdict:score>=75?"কম ঝুঁকি / Lower risk":(score>=45?"মাঝারি ঝুঁকি — অপ্রয়োজনীয়গুলো বন্ধ করুন / Medium risk":"উচ্চ ঝুঁকি — এই অ্যাপকে বিশ্বাস করার আগে ভাবুন / High risk"),findings:f};
+}
+function run(){var sel=Object.keys(WEIGHTS).filter(function(k){var e=document.getElementById("p-"+k);return e&&e.checked;});renderResult(analyzePerms(sel));}
+function sample(){["accessibility","sms","overlay"].forEach(function(k){document.getElementById("p-"+k).checked=true;});run();}
+if(typeof module!=="undefined")module.exports={analyzePerms:analyzePerms};
+
+
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function renderResult(r){
+ var el=document.getElementById("result");
+ var cls=r.score>=75?"good":(r.score>=45?"warn":"bad");
+ var html='<div class="score '+cls+'">'+r.score+'/100</div><p><strong>'+esc(r.verdict)+'</strong></p>';
+ html+=r.findings.map(function(f){return '<div class="finding '+f.level+'"><strong>'+esc(f.title)+'</strong><br>'+esc(f.detail)+'</div>';}).join("");
+ el.innerHTML=html; el.hidden=false;
+ window._lastReport=r.title+" score: "+r.score+"/100\n"+r.verdict+"\n\n"+r.findings.map(function(f){return "- "+f.title+": "+f.detail;}).join("\n");
+}
+function copyReport(){if(window._lastReport&&navigator.clipboard)navigator.clipboard.writeText(window._lastReport);}
+if(typeof document!=="undefined"&&"serviceWorker" in navigator){
+ var hadController=!!navigator.serviceWorker.controller;
+ navigator.serviceWorker.register("./sw.js").then(function(reg){
+  function check(){reg.update().catch(function(){});}
+  check(); setInterval(check,3600000);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)check();});
+ }).catch(function(){});
+ navigator.serviceWorker.addEventListener("controllerchange",function(){
+  if(hadController&&!sessionStorage.getItem("sw-reloaded")){sessionStorage.setItem("sw-reloaded","1");location.reload();}
+ });
+}
+</script></body></html>
